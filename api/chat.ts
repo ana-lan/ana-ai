@@ -54,11 +54,13 @@ export async function POST(request: Request): Promise<Response> {
   const origin = request.headers.get('origin') ?? '';
   if (!ALLOWED.includes(origin)) return new Response('Forbidden', { status: 403 });
 
-  // 2. Rate limit
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
-  if (!(await checkRateLimit(ip))) {
-    return json(429, { error: "You've asked a lot. Try again in a few minutes." }, origin);
-  }
+    // 2. Rate limit (eval runs with the secret token skip it)
+    const evalToken = process.env.EVAL_TOKEN;
+    const isEval = !!evalToken && request.headers.get('x-eval-token') === evalToken;
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+    if (!isEval && !(await checkRateLimit(ip))) {
+      return json(429, { error: "You've asked a lot. Try again in a few minutes." }, origin);
+    }
 
   // 3. Input
   const messages = validate(await request.json().catch(() => null));
