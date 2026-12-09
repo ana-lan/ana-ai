@@ -21,7 +21,7 @@
   "dependencies": {
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
-    "groq-sdk": "^1.6.0"
+    "openai": "^7.71.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
