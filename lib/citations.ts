@@ -1,4 +1,4 @@
-import type { Chunk } from './knowledge';
+import type { Chunk } from './knowledge.js';
 
 export interface Citation {
   id: string;

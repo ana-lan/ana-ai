@@ -1,8 +1,8 @@
 import OpenAI from 'openai';
-import { getKnowledge } from '../lib/knowledge';
-import { buildSystemPrompt } from '../lib/prompt';
-import { extractCitations } from '../lib/citations';
-import { checkRateLimit } from '../lib/ratelimit';
+import { getKnowledge } from '../lib/knowledge.js';
+import { buildSystemPrompt } from '../lib/prompt.js';
+import { extractCitations } from '../lib/citations.js';
+import { checkRateLimit } from '../lib/ratelimit.js';
 
 const client = new OpenAI({
   baseURL: process.env.LLM_BASE_URL,
@@ -70,6 +70,7 @@ export async function POST(request: Request): Promise<Response> {
     model: process.env.MODEL!,
     temperature: 0.2,
     max_tokens: 1500, // reasoning setting goes here once we find it
+    reasoning_effort: 'low',
     stream: true,
     messages: [
       { role: 'system', content: buildSystemPrompt(knowledge.chunks) },
