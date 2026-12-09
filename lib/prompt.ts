@@ -1,4 +1,4 @@
-import type { Chunk } from './knowledg.js';
+import type { Chunk } from './knowledge.js';
 
 export const REFUSAL = "I don't have that on record.";
 
