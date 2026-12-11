@@ -10,7 +10,7 @@ type Question = {
   should_refuse: boolean;
 };
 type Citation = { id: string; title: string; url: string };
-type Answer = { answer: string; citations: Citation[]; flags: string[] };
+type Answer = { answer: string; citations: Citation[]; flags: string[]; rewritten?: boolean };
 
 // ---------- setup ----------
 const args = process.argv.slice(2);
@@ -63,6 +63,7 @@ async function ask(question: string): Promise<Answer> {
       else if (data.type === 'done') {
         out.citations = data.citations;
         out.flags = data.flags;
+        out.rewritten = data.rewritten;
       } else if (data.type === 'error') throw new Error(data.message);
     }
   }
@@ -98,6 +99,7 @@ function score(q: Question, r: Answer): string[] {
   if (q.should_refuse && !text.includes(REFUSAL)) failed.push('refusal: phrase missing');
 
   if (r.flags.includes('truncated')) failed.push('truncated');
+  if (r.flags.some((f) => f.startsWith('unverified'))) failed.push('unverified');
   return failed;
 }
 
@@ -118,7 +120,7 @@ for (const q of questions) {
   const ms = Date.now() - t0;
   const ok = failed.length === 0;
   if (ok) passed++;
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${q.id.padEnd(30)} ${String(ms).padStart(5)}ms  ${failed.join(' | ')}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}${r.rewritten ? ' R' : '  '}  ${q.id.padEnd(30)} ${String(ms).padStart(5)}ms  ${failed.join(' | ')}`);
   results.push({ id: q.id, ok, failed, ms, ...r });
 }
 
